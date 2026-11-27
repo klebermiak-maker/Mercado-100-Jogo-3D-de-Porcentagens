@@ -1,0 +1,8 @@
+{
+  "name": "Mercado 100% — Jogo 3D de Porcentagens",
+  "description": "Jogo educativo interativo em 3D sobre porcentagem, descontos e promoções para alunos do 5º ano do ensino fundamental, com arrastar e soltar, tutoriais adaptativos, conquistas e ranking global.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

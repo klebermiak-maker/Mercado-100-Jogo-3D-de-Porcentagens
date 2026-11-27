@@ -1,0 +1,411 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && (id.size() == 0 || id.matches('^[a-zA-Z0-9_\\-]+$'));
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 12 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function isValidHexColor(color) {
+      return color is string && color.size() == 7 && color.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidDisplayName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 40;
+    }
+
+    function isValidDifficulty(tier) {
+      return tier is string && tier.size() <= 16 && tier in ['facil', 'medio', 'desafio'];
+    }
+
+    function isValidTheme(theme) {
+      return theme is string && theme.size() <= 16 && theme in ['classica', 'parque', 'espacial', 'padaria'];
+    }
+
+    function isValidDuelStatus(status) {
+      return status is string && status.size() <= 16 && status in ['waiting', 'playing', 'finished'];
+    }
+
+    function isValidAchievementList(list) {
+      return list is list
+        && list.size() <= 20
+        && (list.size() == 0 || (list[0] is string && list[0].size() >= 1 && list[0].size() <= 40));
+    }
+
+    function isValidThemeList(list) {
+      return list is list
+        && list.size() >= 1
+        && list.size() <= 10
+        && list[0] is string
+        && list[0].size() >= 1
+        && list[0].size() <= 16
+        && list.hasOnly(['classica', 'parque', 'espacial', 'padaria']);
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'avatarColor',
+          'xp',
+          'coins',
+          'level',
+          'totalCorrect',
+          'totalAttempts',
+          'bestStreak',
+          'difficultyTier',
+          'tutorialsCompleted',
+          'unlockedAchievements',
+          'activeTheme',
+          'unlockedThemes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'avatarColor',
+          'xp',
+          'coins',
+          'level',
+          'totalCorrect',
+          'totalAttempts',
+          'bestStreak',
+          'difficultyTier',
+          'tutorialsCompleted',
+          'unlockedAchievements',
+          'activeTheme',
+          'unlockedThemes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidDisplayName(data.displayName)
+        && isValidHexColor(data.avatarColor)
+        && data.xp is number && data.xp >= 0 && data.xp <= 1000000
+        && data.coins is number && data.coins >= 0 && data.coins <= 1000000
+        && data.level is number && data.level >= 1 && data.level <= 50
+        && data.totalCorrect is number && data.totalCorrect >= 0 && data.totalCorrect <= 100000
+        && data.totalAttempts is number && data.totalAttempts >= data.totalCorrect && data.totalAttempts <= 200000
+        && data.bestStreak is number && data.bestStreak >= 0 && data.bestStreak <= 10000
+        && isValidDifficulty(data.difficultyTier)
+        && data.tutorialsCompleted is number && data.tutorialsCompleted >= 0 && data.tutorialsCompleted <= 1000
+        && isValidAchievementList(data.unlockedAchievements)
+        && isValidTheme(data.activeTheme)
+        && isValidThemeList(data.unlockedThemes)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'avatarColor',
+          'xp',
+          'level',
+          'bestStreak',
+          'accuracy',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'avatarColor',
+          'xp',
+          'level',
+          'bestStreak',
+          'accuracy',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidDisplayName(data.displayName)
+        && isValidHexColor(data.avatarColor)
+        && data.xp is number && data.xp >= 0 && data.xp <= 1000000
+        && data.level is number && data.level >= 1 && data.level <= 50
+        && data.bestStreak is number && data.bestStreak >= 0 && data.bestStreak <= 10000
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.isPublic is bool && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDuelMatch(data) {
+      return data.keys().hasAll([
+          'duelId',
+          'code',
+          'difficultyTier',
+          'status',
+          'hostUid',
+          'hostName',
+          'hostColor',
+          'hostScore',
+          'guestUid',
+          'guestName',
+          'guestColor',
+          'guestScore',
+          'currentRound',
+          'totalRounds',
+          'roundWinnerUid',
+          'winnerUid',
+          'seed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'duelId',
+          'code',
+          'difficultyTier',
+          'status',
+          'hostUid',
+          'hostName',
+          'hostColor',
+          'hostScore',
+          'guestUid',
+          'guestName',
+          'guestColor',
+          'guestScore',
+          'currentRound',
+          'totalRounds',
+          'roundWinnerUid',
+          'winnerUid',
+          'seed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.duelId)
+        && isValidRoomCode(data.code)
+        && isValidDifficulty(data.difficultyTier)
+        && isValidDuelStatus(data.status)
+        && isValidId(data.hostUid)
+        && isValidDisplayName(data.hostName)
+        && isValidHexColor(data.hostColor)
+        && data.hostScore is number && data.hostScore >= 0 && data.hostScore <= 5
+        && isValidOptionalId(data.guestUid)
+        && data.guestName is string && data.guestName.size() <= 40
+        && isValidHexColor(data.guestColor)
+        && data.guestScore is number && data.guestScore >= 0 && data.guestScore <= 5
+        && data.currentRound is number && data.currentRound >= 0 && data.currentRound <= 5
+        && data.totalRounds is number && data.totalRounds == 5
+        && isValidOptionalId(data.roundWinnerUid)
+        && isValidOptionalId(data.winnerUid)
+        && data.seed is number && data.seed >= 1 && data.seed <= 999999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private player profile & progress (no PII stored; strictly owner-only)
+    match /players/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update game progress & unlocks
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'avatarColor',
+            'xp',
+            'coins',
+            'level',
+            'totalCorrect',
+            'totalAttempts',
+            'bestStreak',
+            'difficultyTier',
+            'tutorialsCompleted',
+            'unlockedAchievements',
+            'activeTheme',
+            'unlockedThemes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Public global leaderboard (strictly non-PII, explicit field query enforcement)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && existing().isPublic == true;
+      allow list: if existing().xp >= 0;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update public leaderboard score
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'avatarColor',
+            'xp',
+            'level',
+            'bestStreak',
+            'accuracy',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Real-time Speed Duel rooms (no PII; terminal-state locked; action-based updates)
+    match /duels/{duelId} {
+      allow get: if isValidId(duelId)
+        && isVerifiedUser()
+        && (
+          existing().status == 'waiting'
+          || existing().hostUid == request.auth.uid
+          || existing().guestUid == request.auth.uid
+        );
+
+      allow list: if isVerifiedUser() && existing().status == 'waiting';
+
+      allow create: if isValidId(duelId)
+        && isVerifiedUser()
+        && isValidDuelMatch(incoming())
+        && incoming().duelId == duelId
+        && incoming().hostUid == request.auth.uid
+        && incoming().guestUid == ''
+        && incoming().guestName == ''
+        && incoming().status == 'waiting'
+        && incoming().hostScore == 0
+        && incoming().guestScore == 0
+        && incoming().currentRound == 0
+        && incoming().roundWinnerUid == ''
+        && incoming().winnerUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(duelId)
+        && isVerifiedUser()
+        && isValidDuelMatch(incoming())
+        && existing().status != 'finished'
+        && incoming().duelId == existing().duelId
+        && incoming().code == existing().code
+        && incoming().difficultyTier == existing().difficultyTier
+        && incoming().hostUid == existing().hostUid
+        && incoming().hostName == existing().hostName
+        && incoming().hostColor == existing().hostColor
+        && incoming().totalRounds == existing().totalRounds
+        && incoming().seed == existing().seed
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Guest joins an open waiting room
+          (
+            existing().status == 'waiting'
+            && existing().guestUid == ''
+            && request.auth.uid != existing().hostUid
+            && incoming().guestUid == request.auth.uid
+            && isValidDisplayName(incoming().guestName)
+            && incoming().status == 'playing'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestUid',
+              'guestName',
+              'guestColor',
+              'status',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Active participant wins or advances a round
+          (
+            existing().status == 'playing'
+            && (request.auth.uid == existing().hostUid || request.auth.uid == existing().guestUid)
+            && incoming().guestUid == existing().guestUid
+            && incoming().guestName == existing().guestName
+            && incoming().guestColor == existing().guestColor
+            && incoming().currentRound >= existing().currentRound
+            && incoming().currentRound <= existing().currentRound + 1
+            && incoming().hostScore >= existing().hostScore
+            && incoming().hostScore <= existing().hostScore + 1
+            && incoming().guestScore >= existing().guestScore
+            && incoming().guestScore <= existing().guestScore + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'hostScore',
+              'guestScore',
+              'currentRound',
+              'roundWinnerUid',
+              'status',
+              'winnerUid',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 3: Host closes a waiting room before anyone joins
+          (
+            existing().status == 'waiting'
+            && request.auth.uid == existing().hostUid
+            && incoming().status == 'finished'
+            && incoming().winnerUid == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'winnerUid',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Progresso individual, XP, moedas, conquistas e dificuldade adaptativa de um aluno autenticado.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "coins": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "totalCorrect": {
+          "type": "number"
+        },
+        "totalAttempts": {
+          "type": "number"
+        },
+        "bestStreak": {
+          "type": "number"
+        },
+        "difficultyTier": {
+          "type": "string",
+          "enum": ["facil", "medio", "desafio"]
+        },
+        "tutorialsCompleted": {
+          "type": "number"
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "Lista limitada de IDs de conquistas desbloqueadas (máximo 20)."
+        },
+        "activeTheme": {
+          "type": "string",
+          "enum": ["classica", "parque", "espacial", "padaria"]
+        },
+        "unlockedThemes": {
+          "type": "array",
+          "description": "Lista limitada de IDs de temas 3D desbloqueados (máximo 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarColor",
+        "xp",
+        "coins",
+        "level",
+        "totalCorrect",
+        "totalAttempts",
+        "bestStreak",
+        "difficultyTier",
+        "tutorialsCompleted",
+        "unlockedAchievements",
+        "activeTheme",
+        "unlockedThemes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Entrada pública no ranking global do Mercado 100%, sem dados pessoais sensíveis (PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "bestStreak": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarColor",
+        "xp",
+        "level",
+        "bestStreak",
+        "accuracy",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DuelMatch": {
+      "title": "DuelMatch",
+      "description": "Partida online em tempo real do modo Duelo de Velocidade entre dois estudantes.",
+      "type": "object",
+      "properties": {
+        "duelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "difficultyTier": {
+          "type": "string",
+          "enum": ["facil", "medio", "desafio"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "playing", "finished"]
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "hostColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hostScore": {
+          "type": "number"
+        },
+        "guestUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "guestName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "guestColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "guestScore": {
+          "type": "number"
+        },
+        "currentRound": {
+          "type": "number"
+        },
+        "totalRounds": {
+          "type": "number"
+        },
+        "roundWinnerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "winnerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "seed": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "duelId",
+        "code",
+        "difficultyTier",
+        "status",
+        "hostUid",
+        "hostName",
+        "hostColor",
+        "hostScore",
+        "guestUid",
+        "guestName",
+        "guestColor",
+        "guestScore",
+        "currentRound",
+        "totalRounds",
+        "roundWinnerUid",
+        "winnerUid",
+        "seed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Perfil privado de progresso e conquistas de cada jogador autenticado."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Ranking global público ordenado por XP com apelido, nível e precisão."
+    },
+    "/duels/{duelId}": {
+      "schema": {
+        "$ref": "#/entities/DuelMatch"
+      },
+      "description": "Salas de Duelo de Velocidade sincronizadas em tempo real entre dois jogadores."
+    }
+  }
+}
